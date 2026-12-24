@@ -20,7 +20,10 @@ The automated tests live in the [userscripts collection](https://github.com/chir
 
 ```sh
 node --check youtube-video-blocker.user.js
+node --test tests/regressions.test.mjs
 ```
+
+The leaf regression tests use the collection's installed jsdom dependency. For a local synthetic browser check, run the installed Playwright CLI from this directory with a separate in-memory session, then `playwright-cli -s=<session> run-code --filename=tests/browser-check.js`. Do not run it in a real YouTube session or an installed userscript profile.
 
 ## Configuration
 

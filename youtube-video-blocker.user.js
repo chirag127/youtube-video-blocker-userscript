@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube — Video blocker
 // @namespace    https://github.com/chirag127/userscripts
-// @version      0.1.0
+// @version      0.1.1
 // @description  Block YouTube videos by channel name, handle or ID, title keyword or regex, and video ID. Hides matches on Home, Search, Subscriptions, the watch sidebar and Shorts shelves.
 // @author       chirag127
 // @match        https://www.youtube.com/*
@@ -51,7 +51,7 @@
     '.shortsLockupViewModelHostOutsideMetadataTitle',
     'h3',
   ].join(',');
-  const VIDEO_LINK_SELECTOR = 'a[href*="watch?v="], a[href*="/shorts/"]';
+  const VIDEO_LINK_SELECTOR = 'a[href*="watch?"], a[href*="/shorts/"]';
   // Priority order: a card's avatar link comes first in DOM order but has no text, so the named link must win.
   const CHANNEL_LINK_SELECTORS = [
     'ytd-channel-name a',
@@ -254,7 +254,15 @@
   }
 
   function extractInfo(card) {
-    const videoLink = card.querySelector(VIDEO_LINK_SELECTOR);
+    const videoLink = firstMatch(card, [VIDEO_LINK_SELECTOR], el => {
+      try {
+        const url = new URL(el.getAttribute('href'), 'https://www.youtube.com');
+        return ['www.youtube.com', 'm.youtube.com', 'youtube.com'].includes(url.hostname) &&
+          (url.pathname === '/watch' || url.pathname.startsWith('/shorts/')) && extractVideoId(url.href);
+      } catch {
+        return false;
+      }
+    });
     const titleEl = card.querySelector(TITLE_SELECTOR);
     const namedLink = firstWithText(card, CHANNEL_LINK_SELECTORS);
     const channelLink = namedLink || firstMatch(card, CHANNEL_LINK_SELECTORS, el => el.getAttribute('href'));
@@ -510,6 +518,7 @@
     new MutationObserver(schedule).observe(document.documentElement, {
       childList: true,
       subtree: true,
+      characterData: true,
       attributes: true,
       attributeFilter: ['href', 'title'],
     });
