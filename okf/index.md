@@ -13,8 +13,8 @@ Repository-local durable knowledge lives in this plain Markdown bundle.
 
 ## Topics
 
-- [architecture](architecture.md): how cards are scanned and matched.
-- [commands](commands.md): checks you can run, with healthy output.
-- [decisions](decisions.md): design choices.
+* [architecture](architecture.md) - Structure and runtime flow of youtube-video-blocker.user.js.
+* [commands](commands.md) - Commands to check the userscript, with example healthy output.
+* [decisions](decisions.md) - Design decisions evident in the code and README.
 
 Repo rules for agents are in `../AGENTS.md`.
